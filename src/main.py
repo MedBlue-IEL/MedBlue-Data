@@ -1,7 +1,8 @@
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
-from fastapi import FastAPI
-
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DBAPIError, IntegrityError
 from routers import (projects, campaign_events, habitats, municipalities,
                      stations, station_geometries, sampling_events, carlit,
                      species, occurrences, measurements, assets)
@@ -17,6 +18,38 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     # Shutdown: Clean up operations go here if needed (e.g. closing connection pools)
 
 app = FastAPI(lifespan=lifespan)
+
+# 1. Catch standard DB constraints (Foreign Keys, Unique constraints, Not-Null)
+@app.exception_handler(IntegrityError)
+async def integrity_error_handler(request: Request, exc: IntegrityError):
+  # Extract clean PostgreSQL primary message if available (psycopg3)
+  pg_message = getattr(getattr(exc.orig, "diag", None), "message_primary", None)
+  detail = pg_message or str(exc.orig)
+
+  return JSONResponse(
+      status_code=400,
+      content={"detail": detail},
+  )
+
+
+# 2. Catch custom PL/pgSQL trigger RAISE EXCEPTION errors (e.g., invalid habitat_codes)
+@app.exception_handler(DBAPIError)
+async def dbapi_error_handler(request: Request, exc: DBAPIError):
+  # SQLSTATE 'P0001' is the default error code for PL/pgSQL RAISE EXCEPTION
+  sqlstate = getattr(exc.orig, "sqlstate", None)
+  pg_message = getattr(getattr(exc.orig, "diag", None), "message_primary", None)
+
+  if sqlstate == "P0001" and pg_message:
+    return JSONResponse(
+        status_code=422,
+        content={"detail": pg_message},
+    )
+
+  # For unexpected DB errors (e.g., connection lost), keep a safe 500 response
+  return JSONResponse(
+      status_code=500,
+      content={"detail": "Internal database error"},
+  )
 
 # Register the modular router
 app.include_router(projects.router)

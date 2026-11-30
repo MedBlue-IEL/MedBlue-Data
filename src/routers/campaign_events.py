@@ -100,7 +100,7 @@ def update_campaign_event(campaign_id: int, updated_data: CampaignEventUpdate, s
 
 # 5. DELETE a campaign_event
 @router.delete("/{campaign_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_campaign_event(campaign_event_id: int, session: Session = Depends(get_session)) -> None:
+def delete_campaign_event(campaign_id: int, session: Session = Depends(get_session)) -> None:
     campaign_event = session.get(CampaignEvent, campaign_id)
     if not campaign_event:
         raise HTTPException(status_code=404, detail="CampaignEvent not found")

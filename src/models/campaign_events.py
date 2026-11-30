@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from pydantic import field_validator
-from sqlalchemy import DateTime, func, UniqueConstraint
+from sqlalchemy import DateTime, func, UniqueConstraint, String
 from typing import List
 from sqlmodel import Field, SQLModel, Column, Index
 from sqlalchemy.dialects.postgresql import ARRAY
@@ -20,16 +20,16 @@ class CampaignEventBase(SQLModel):
     start_date: datetime | None = Field(default=None, index=False)
     end_date: datetime | None = Field(default=None, index=False)
     campaign_remarks: str | None = Field(default=None, index=False)
-    habitat_ids: List[int] | None = Field(
+    habitat_codes: List[str] | None = Field(
         default=[],
-        sa_column=Column(ARRAY(Integer), server_default="{}")
+        sa_column=Column(ARRAY(String), server_default="{}")
     )
 
     # Use __table_args__ to cleanly declare a complex GIN index
     __table_args__ = (
         Index(
-            "idx_campaign_event_habitat_ids",  # Index Name
-            "habitat_ids",                     # Column name string
+            "idx_campaign_event_habitat_codes",  # Index Name
+            "habitat_codes",                     # Column name string
             postgresql_using="gin"             # Index type
         ),
         UniqueConstraint('campaign_code', 'project_id', name='unique_campaign_event_code_project_id', deferrable=True, initially='DEFERRED'),
@@ -67,5 +67,5 @@ class CampaignEventUpdate(SQLModel):
     start_date: datetime | None = None
     end_date: datetime | None = None
     campaign_remarks: str | None = None
-    habitat_ids: List[int] | None = None
+    habitat_codes: List[str] | None = None
 
