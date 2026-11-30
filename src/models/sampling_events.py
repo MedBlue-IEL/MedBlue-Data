@@ -32,7 +32,7 @@ class SamplingEventBase(SQLModel):
         )
     )
     sampling_protocol: str = Field(index=False, unique=False, max_length=255)
-    sample_size_value: float = Field(index=False, unique=False, max_length=255)
+    sample_size_value: float = Field(index=False, unique=False)
     sample_size_unit: str = Field(index=False, unique=False, max_length=255)
     start_date: datetime | None  = Field(default=None, index=False)
     end_date: datetime | None  = Field(default=None, index=False)

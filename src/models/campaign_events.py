@@ -19,7 +19,7 @@ class CampaignEventBase(SQLModel):
     project_id: int = Field(default=None, index=True, foreign_key="project.id")
     start_date: datetime | None = Field(default=None, index=False)
     end_date: datetime | None = Field(default=None, index=False)
-    campaign_remarks: str | None = Field(default=None, index=False)
+    campaign_remarks: str | None = Field(default=None, index=False, max_length=255)
     habitat_codes: List[str] | None = Field(
         default=[],
         sa_column=Column(ARRAY(String), server_default="{}")

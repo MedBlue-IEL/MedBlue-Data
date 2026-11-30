@@ -40,18 +40,18 @@ class MeasurementBase(SQLModel):
                                                                     default=None, nullable=True, index=False))
     measurement_type: MeasurementType = Field(sa_column=Column(Enum(MeasurementType),
                                                                     default=None, nullable=True, index=False))
-    measurement_value: int = Field(default=None, index=False, max_length=255)
+    measurement_value: int = Field(default=None, index=False)
     measurement_unit: MeasurementUnitType = Field(sa_column=Column(Enum(MeasurementUnitType),
                                                                     default=None, nullable=True, index=False))
     determined_by: str | None = Field(default=None, index=False, max_length=255)
     start_date: datetime | None = Field(default=None, index=False)
     end_date: datetime | None = Field(default=None, index=False)
-    measurement_method: str | None  = Field(default=None, index=False)
-    measurement_remarks: str | None  = Field(default=None, index=False)
-    reef_type_remarks: str | None  = Field(default=None, index=False)
-    footprint_wtk: str | None  = Field(default=None, index=False)
-    georeference_protocol: str | None  = Field(default=None, index=False)
-    uuid: str | None  = Field(default=None, index=False)
+    measurement_method: str | None  = Field(default=None, index=False, max_length=255)
+    measurement_remarks: str | None  = Field(default=None, index=False, max_length=255)
+    reef_type_remarks: str | None  = Field(default=None, index=False, max_length=255)
+    footprint_wtk: str | None  = Field(default=None, index=False, max_length=255)
+    georeference_protocol: str | None  = Field(default=None, index=False, max_length=255)
+    uuid: str | None  = Field(default=None, index=False, max_length=255)
 
 # Includes database-specific logic and fields
 class Measurement(MeasurementBase, table=True):

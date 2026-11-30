@@ -2,6 +2,7 @@ from logging.config import fileConfig
 from pathlib import Path
 
 from dotenv import load_dotenv
+from geoalchemy2 import alembic_helpers
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
@@ -88,6 +89,8 @@ def run_migrations_offline() -> None:
         literal_binds=True,
         naming_convention=naming_convention,  # Add naming convention
         dialect_opts={"paramstyle": "named"},
+        include_object=alembic_helpers.include_object,
+        process_revision_directives=alembic_helpers.writer,
     )
 
     with context.begin_transaction():
@@ -115,7 +118,9 @@ def run_migrations_online() -> None:
             connection=connection,
             compare_type=True,  # Detects column type changes
             naming_convention=naming_convention,  # Add naming convention
-            target_metadata=target_metadata
+            target_metadata=target_metadata,
+            include_object=alembic_helpers.include_object,
+            process_revision_directives=alembic_helpers.writer,
         )
 
         with context.begin_transaction():
