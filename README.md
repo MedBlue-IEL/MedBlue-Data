@@ -4,6 +4,11 @@ Backend server for the MedBlue project.
 
 ## Setup
 
+Setup postgres with postgis extension
+```postgresql
+CREATE EXTENSION IF NOT EXISTS postgis;
+```
+
 Local execution
 ```shell
  uv run uvicorn main:app --reload --app-dir src
