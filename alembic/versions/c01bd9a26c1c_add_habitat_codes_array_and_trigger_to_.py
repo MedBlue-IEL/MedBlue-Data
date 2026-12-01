@@ -26,6 +26,8 @@ def upgrade() -> None:
     op.add_column('campaign_event',
                   sa.Column('habitat_codes', postgresql.ARRAY(sa.String()), server_default='{}', nullable=True))
     op.drop_index(op.f('idx_campaign_event_habitat_ids'), table_name='campaign_event', postgresql_using='gin')
+    op.execute("DROP TRIGGER IF EXISTS check_campaign_habitat_ids ON campaign_event;")
+    op.execute("DROP FUNCTION IF EXISTS validate_campaign_habitat_ids();")
     op.create_index('idx_campaign_event_habitat_codes', 'campaign_event', ['habitat_codes'], unique=False,
                     postgresql_using='gin')
     # ### end Alembic commands ###
@@ -54,7 +56,7 @@ def upgrade() -> None:
                """)
 
     op.execute("""
-               CREATE TRIGGER trg_validate_habitat_ids
+               CREATE TRIGGER trg_validate_habitat_codes
                    BEFORE INSERT OR UPDATE OF habitat_codes
                    ON campaign_event
                    FOR EACH ROW

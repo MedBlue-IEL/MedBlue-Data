@@ -17,39 +17,46 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     yield
     # Shutdown: Clean up operations go here if needed (e.g. closing connection pools)
 
+
 app = FastAPI(lifespan=lifespan)
+
 
 # 1. Catch standard DB constraints (Foreign Keys, Unique constraints, Not-Null)
 @app.exception_handler(IntegrityError)
 async def integrity_error_handler(request: Request, exc: IntegrityError):
-  # Extract clean PostgreSQL primary message if available (psycopg3)
-  pg_message = getattr(getattr(exc.orig, "diag", None), "message_primary", None)
-  detail = pg_message or str(exc.orig)
+    # Extract clean PostgreSQL primary message if available (psycopg3)
+    pg_message = getattr(getattr(exc.orig, "diag", None), "message_primary", None)
+    detail = pg_message or str(exc.orig)
 
-  return JSONResponse(
-      status_code=400,
-      content={"detail": detail},
-  )
+    return JSONResponse(
+        status_code=400,
+        content={"detail": detail},
+    )
 
 
 # 2. Catch custom PL/pgSQL trigger RAISE EXCEPTION errors (e.g., invalid habitat_codes)
 @app.exception_handler(DBAPIError)
 async def dbapi_error_handler(request: Request, exc: DBAPIError):
-  # SQLSTATE 'P0001' is the default error code for PL/pgSQL RAISE EXCEPTION
-  sqlstate = getattr(exc.orig, "sqlstate", None)
-  pg_message = getattr(getattr(exc.orig, "diag", None), "message_primary", None)
+    # SQLSTATE 'P0001' is the default error code for PL/pgSQL RAISE EXCEPTION
+    sqlstate = getattr(exc.orig, "sqlstate", None)
+    pg_message = getattr(getattr(exc.orig, "diag", None), "message_primary", None)
 
-  if sqlstate == "P0001" and pg_message:
+    if sqlstate == "P0001" and pg_message:
+        return JSONResponse(
+            status_code=422,
+            content={"detail": pg_message},
+        )
+
+    # Log the full traceback to your pytest / server console!
+    print("\nUnhandled database error on %s", request.url.path)
+    print("\nDB ERROR:", repr(exc.orig))
     return JSONResponse(
-        status_code=422,
-        content={"detail": pg_message},
+        status_code=500,
+        content={
+            "detail": f"Internal database error: {pg_message or str(exc.orig)}"
+        },
     )
 
-  # For unexpected DB errors (e.g., connection lost), keep a safe 500 response
-  return JSONResponse(
-      status_code=500,
-      content={"detail": "Internal database error"},
-  )
 
 # Register the modular router
 app.include_router(projects.router)
@@ -65,10 +72,13 @@ app.include_router(occurrences.router)
 app.include_router(measurements.router)
 app.include_router(assets.router)
 
+
 @app.get("/")
 def read_root() -> dict[str, str]:
     return {"status": "ok", "message": "MedBlue-Data Successfully Deployed"}
 
+
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=False)
