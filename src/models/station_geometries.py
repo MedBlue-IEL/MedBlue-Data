@@ -17,11 +17,13 @@ sys.path.insert(0, os.path.realpath(os.path.join(os.path.dirname(__file__), '..'
 # Shared fields
 class StationGeometryBase(SQLModel):
     station_id: int = Field(default=None, index=True, foreign_key="station.id")
-    uuid: UUID = Field(default=None, index=True, unique=True)
+    uuid: UUID | None = Field(default=None, index=True, unique=True)
     remarks: str | None = Field(index=False, unique=False, max_length=255)
 
 # Includes database-specific logic and fields
-class StationGeometry(StationGeometryBase):
+class StationGeometry(StationGeometryBase, table=True):
+    __tablename__ = "station_geometry"
+    geometry: Any | None = Field(default=None, sa_column=Column(Geometry(geometry_type="GEOMETRY", srid=25830, spatial_index=True)))
     id: int | None = Field(default=None, primary_key=True)
     created: datetime | None = Field(
         default=None,
@@ -35,9 +37,14 @@ class StationGeometry(StationGeometryBase):
         sa_column_kwargs={"onupdate": func.now(), "server_default": func.now()},
     )
 
-class StationGeometryGeo(StationGeometry, table=True):
-    __tablename__ = "station_geometry"
-    geometry: Any | None = Field(sa_column=Column(Geometry(geometry_type="GEOMETRY", srid=25830, spatial_index=True)))
+class StationGeometryRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    station_id: int
+    uuid: Optional[UUID] = None
+    remarks: Optional[str] = None
+    created: datetime
+    modified: datetime
 
 class StationGeometryReadWithGeoJSON(BaseModel):
     model_config = ConfigDict(from_attributes=True)
