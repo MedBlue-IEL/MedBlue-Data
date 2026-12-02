@@ -1,3 +1,4 @@
+import subprocess
 from pathlib import Path
 from typing import Any, Generator
 import os
@@ -5,12 +6,11 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm.session import Session
-from sqlmodel import Session, create_engine, text
-from testcontainers.core.waiting_utils import wait_for_logs
+from sqlmodel import Session, create_engine, text, SQLModel
 from testcontainers.core import utils
 from testcontainers.community.postgres import PostgresContainer
 
-POSTGRES_IMAGE = "postgres:15-alpine"
+POSTGRES_IMAGE = "imresamu/postgis:17-3.5-alpine3.21"
 POSTGRES_USER = "postgres"
 POSTGRES_PASSWORD = "test_password"
 POSTGRES_DATABASE = "test_database"
@@ -22,6 +22,9 @@ if docker_sock.exists():
     os.environ.setdefault("DOCKER_HOST", f"unix://{docker_sock}")
     os.environ.setdefault("RYUK_HOST", f"unix://{docker_sock}")
 
+# Automatically makes all fixtures in tests/fixtures.py available across every test file
+pytest_plugins = ["tests.fixtures"]
+
 
 @pytest.fixture(scope="session")
 def postgres_container() -> Generator[PostgresContainer, Any, None]:
@@ -30,6 +33,7 @@ def postgres_container() -> Generator[PostgresContainer, Any, None]:
     """
     with PostgresContainer(
             image=POSTGRES_IMAGE,
+            driver="psycopg",
             username=POSTGRES_USER,
             password=POSTGRES_PASSWORD,
             dbname=POSTGRES_DATABASE,
@@ -47,7 +51,6 @@ def db(postgres_container: PostgresContainer):
     url = postgres_container.get_connection_url()
     engine = create_engine(url, echo=False, future=True)
     create_db_and_tables()
-    # initialize_test_db(engine)
     with Session(engine) as session:
         yield session
 

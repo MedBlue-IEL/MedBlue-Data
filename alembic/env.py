@@ -11,7 +11,9 @@ import alembic_postgresql_enum
 
 import os
 import sys
+
 sys.path.insert(0, os.path.realpath(os.path.join(os.path.dirname(__file__), '..')))  # Add project root to sys.path
+sys.path.insert(0, os.path.realpath(os.path.join(os.path.dirname(__file__), '../src')))  # Add src root to sys.path
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -28,18 +30,18 @@ if config.config_file_name is not None:
 # target_metadata = mymodel.Base.metadata
 # target_metadata = None
 from sqlmodel import SQLModel
-from src.models.projects import Project
-from src.models.campaign_events import CampaignEvent
-from src.models.habitats import Habitat
-from src.models.municipalities import Municipality
-from src.models.stations import Station
-from src.models.station_geometries import StationGeometry
-from src.models.sampling_events import SamplingEvent
-from src.models.carlit import Carlit
-from src.models.species import Species
-from src.models.occurrences import Occurrence
-from src.models.measurements import Measurement
-from src.models.assets import Asset
+from models.projects import Project
+from models.campaign_events import CampaignEvent
+from models.habitats import Habitat
+from models.municipalities import Municipality
+from models.stations import Station
+from models.station_geometries import StationGeometry
+from models.sampling_events import SamplingEvent
+from models.carlit import Carlit
+from models.species import Species
+from models.occurrences import Occurrence
+from models.measurements import Measurement
+from models.assets import Asset
 
 target_metadata = SQLModel.metadata
 
@@ -50,10 +52,8 @@ env_path = Path(__file__).resolve().parent.parent / ".env"
 load_dotenv(dotenv_path=env_path, override=True)
 
 # 💡 Use environment variables so you don't hardcode sensitive credentials!
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+psycopg://postgres:postgres@localhost:5432/medblue"
-)
+DATABASE_URL = os.getenv("DATABASE_URL") or config.get_main_option(
+    "sqlalchemy.url") or "postgresql+psycopg://postgres:postgres@localhost:5432/medblue"
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
@@ -68,6 +68,7 @@ naming_convention = {
     "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
     "pk": "pk_%(table_name)s"
 }
+
 
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode.

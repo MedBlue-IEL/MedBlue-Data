@@ -26,7 +26,7 @@ def create_project(project: ProjectCreate, session: Session = Depends(get_sessio
 
 # READ all projects (with simple pagination limits)
 @router.get("/", response_model=list[Project])
-def read_projects(offset: int = 0, limit: int = 100, session: Session = Depends(get_session)):
+def read_projects(offset: int = 0, limit: int = 100, session: Session = Depends(get_session)) -> list[Project]:
     statement = select(Project).offset(offset).limit(limit)
     projects = session.exec(statement).all()
     return projects
@@ -40,13 +40,13 @@ def read_project(project_id: int, session: Session = Depends(get_session)) -> Pr
         raise HTTPException(status_code=404, detail="Project not found")
     return project
 
+
 # READ a single project by code
 @router.get("/code/{project_code}", response_model=Project)
 def read_project_by_code(project_code: str, session: Session = Depends(get_session)) -> Project:
-
     clean_code = generate_clean_code(project_code)
     # 1. Build the select statement filtering by the unique field
-    statement: SelectOfScalar[Project]  = cast(
+    statement: SelectOfScalar[Project] = cast(
         SelectOfScalar[Project],
         select(Project).where(col(Project.project_code) == clean_code)
     )
@@ -56,6 +56,7 @@ def read_project_by_code(project_code: str, session: Session = Depends(get_sessi
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
     return project
+
 
 # PATCH/UPDATE an existing project
 # Swagger UI will display a dynamic payload with NO ID field included.
@@ -77,6 +78,7 @@ def update_project(project_id: int, updated_data: ProjectUpdate, session: Sessio
     session.commit()
     session.refresh(db_project)
     return db_project
+
 
 # 5. DELETE a project
 @router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
