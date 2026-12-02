@@ -2,13 +2,19 @@ import subprocess
 from pathlib import Path
 from typing import Any, Generator
 import os
+import logging
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy.orm.session import Session
 from sqlmodel import Session, create_engine, text, SQLModel
 from testcontainers.core import utils
 from testcontainers.community.postgres import PostgresContainer
+
+
+ROOT_DIR = Path(__file__).resolve().parents[1]
 
 POSTGRES_IMAGE = "imresamu/postgis:17-3.5-alpine3.21"
 POSTGRES_USER = "postgres"
@@ -45,15 +51,30 @@ def postgres_container() -> Generator[PostgresContainer, Any, None]:
 
 @pytest.fixture(scope="session")
 def db(postgres_container: PostgresContainer):
-    from database import create_db_and_tables
+    # from database import create_db_and_tables
     if utils.is_windows():
         postgres_container.get_container_host_ip = lambda: "localhost"
-    url = postgres_container.get_connection_url()
+
+    # 1. Normalize driver to psycopg3 so expected_url matches your app's dialect
+    url = postgres_container.get_connection_url().replace(
+        "postgresql+psycopg2://", "postgresql+psycopg://"
+    )
+
     engine = create_engine(url, echo=False, future=True)
-    create_db_and_tables()
+    import database
+    database.engine = engine
+    # create_db_and_tables()
+
+    alembic_cfg = Config(str(ROOT_DIR / "alembic.ini"))
+    alembic_cfg.set_main_option("script_location", str(ROOT_DIR / "alembic"))
+    alembic_cfg.set_main_option("sqlalchemy.url", url)
+    logging.getLogger("alembic").setLevel(logging.WARNING)
+    command.upgrade(alembic_cfg, "head")
+
     with Session(engine) as session:
         yield session
 
+    engine.dispose()
 
 @pytest.fixture(scope="session")
 def test_client(db):

@@ -1,7 +1,6 @@
 from typing import cast, Type
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 from sqlmodel.sql.expression import SelectOfScalar, col  # Import the type wrapper
 
@@ -14,20 +13,15 @@ router = APIRouter(prefix="/campaign_events", tags=["Campaign Events"])
 
 # CREATE a new campaign_event
 @router.post("/", response_model=CampaignEvent, status_code=status.HTTP_201_CREATED)
-def create_campaign_event(campaign_event: CampaignEventCreate, session: Session = Depends(get_session)) -> CampaignEvent:
+def create_campaign_event(campaign_event: CampaignEventCreate,
+                          session: Session = Depends(get_session)) -> CampaignEvent:
     # Convert the clean schema payload into the real DB Table format
     db_campaign_event = CampaignEvent.model_validate(campaign_event)
-    try:
-        session.add(db_campaign_event)
-        session.commit()
-        session.refresh(db_campaign_event)
+    session.add(db_campaign_event)
+    session.commit()
+    session.refresh(db_campaign_event)
+    return db_campaign_event
 
-        # Returns the created hero, which now safely includes the database-generated ID
-        return db_campaign_event
-    except IntegrityError as e:
-        session.rollback()
-        print(f"Error creating campaign_event: {e}")
-        raise HTTPException(status_code=500, detail=f"Foreign Key error: {e.orig}")
 
 # READ all campaign_events (with simple pagination limits)
 @router.get("/", response_model=list[CampaignEvent])
@@ -35,6 +29,7 @@ def read_campaign_events(offset: int = 0, limit: int = 100, session: Session = D
     statement = select(CampaignEvent).offset(offset).limit(limit)
     campaign_events = session.exec(statement).all()
     return campaign_events
+
 
 # READ a single campaign_event by ID
 @router.get("/{campaign_id}", response_model=CampaignEvent)
@@ -44,13 +39,13 @@ def read_campaign_event(campaign_id: int, session: Session = Depends(get_session
         raise HTTPException(status_code=404, detail="Campaign Event not found")
     return campaign_event
 
+
 # READ a single campaign_event by code
 @router.get("/code/{campaign_code}", response_model=CampaignEvent)
 def read_campaign_event_by_code(campaign_code: str, session: Session = Depends(get_session)) -> CampaignEvent:
-
     clean_code = generate_clean_code(campaign_code)
     # 1. Build the select statement filtering by the unique field
-    statement: SelectOfScalar[CampaignEvent]  = cast(
+    statement: SelectOfScalar[CampaignEvent] = cast(
         SelectOfScalar[CampaignEvent],
         select(CampaignEvent).where(col(CampaignEvent.campaign_code) == clean_code)
     )
@@ -61,10 +56,10 @@ def read_campaign_event_by_code(campaign_code: str, session: Session = Depends(g
         raise HTTPException(status_code=404, detail="CampaignEvent not found")
     return campaign_event
 
+
 # GET multiple campaign_event by project_id
 @router.get("/project/{project_id}", response_model=list[CampaignEvent])
 def read_campaign_events_by_project_id(project_id: int, session: Session = Depends(get_session)) -> list[CampaignEvent]:
-
     # 1. Build the select statement filtering by the foreign key
     statement: SelectOfScalar[CampaignEvent] = cast(
         SelectOfScalar[CampaignEvent],
@@ -76,6 +71,7 @@ def read_campaign_events_by_project_id(project_id: int, session: Session = Depen
     if not campaign_events:
         raise HTTPException(status_code=404, detail="CampaignEvents for Project Id not found")
     return list(campaign_events)
+
 
 # PATCH/UPDATE an existing campaign_event
 # Swagger UI will display a dynamic payload with NO ID field included.
@@ -97,6 +93,7 @@ def update_campaign_event(campaign_id: int, updated_data: CampaignEventUpdate, s
     session.commit()
     session.refresh(db_campaign_event)
     return db_campaign_event
+
 
 # 5. DELETE a campaign_event
 @router.delete("/{campaign_id}", status_code=status.HTTP_204_NO_CONTENT)

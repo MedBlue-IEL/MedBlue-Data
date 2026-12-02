@@ -24,6 +24,31 @@ def test_create_campaign_event(test_client, sample_project):
     assert second_response.json()["created"] > response.json()["created"]
 
 
+def test_create_campaign_event_with_existing_code_should_fail(test_client, sample_campaign_event):
+    payload = test_campaign_events_json[0]
+    payload["project_id"] = sample_campaign_event[0].project_id
+    payload["campaign_code"] = sample_campaign_event[0].campaign_code
+    response = test_client.post("/campaign_events/", json=payload)
+    assert response.status_code == 400
+
+
+def test_create_campaign_event_with_not_existing_project_id_should_fail(test_client, sample_campaign_event):
+    payload = test_campaign_events_json[0]
+    payload["project_id"] = 0
+    payload["campaign_code"] = "TEST_CAMPAIGN_CODE_ZERO_PROJECT_ID"
+    response = test_client.post("/campaign_events/", json=payload)
+    assert response.status_code == 400
+
+
+def test_create_campaign_event_with_not_existing_habitat_code_should_fail(test_client, sample_campaign_event):
+    payload = test_campaign_events_json[0]
+    payload["project_id"] = sample_campaign_event[0].project_id
+    payload["habitat_codes"] = ["0000"]
+    payload["campaign_code"] = "TEST_CAMPAIGN_WRONG_HABITAT"
+    response = test_client.post("/campaign_events/", json=payload)
+    assert response.status_code == 422
+
+
 def test_read_campaign_events(test_client, sample_campaign_event):
     response = test_client.get(f"/campaign_events/")
     assert response.status_code == 200

@@ -1,7 +1,6 @@
 from typing import cast, Type
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 from sqlmodel.sql.expression import SelectOfScalar, col  # Import the type wrapper
 
@@ -17,17 +16,13 @@ router = APIRouter(prefix="/sampling_events", tags=["Sampling Events"])
 def create_sampling_event(sampling_event: SamplingEventCreate, session: Session = Depends(get_session)) -> SamplingEvent:
     # Convert the clean schema payload into the real DB Table format
     db_sampling_event = SamplingEvent.model_validate(sampling_event)
-    try:
-        session.add(db_sampling_event)
-        session.commit()
-        session.refresh(db_sampling_event)
+    session.add(db_sampling_event)
+    session.commit()
+    session.refresh(db_sampling_event)
 
-        # Returns the created hero, which now safely includes the database-generated ID
-        return db_sampling_event
-    except IntegrityError as e:
-        session.rollback()
-        print(f"Error creating sampling_event: {e}")
-        raise HTTPException(status_code=500, detail=f"Foreign Key error: {e.orig}")
+    # Returns the created hero, which now safely includes the database-generated ID
+    return db_sampling_event
+
 
 # READ all sampling_events (with simple pagination limits)
 @router.get("/", response_model=list[SamplingEvent])

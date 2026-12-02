@@ -21,7 +21,7 @@ config = context.config
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
-if config.config_file_name is not None:
+if config.config_file_name is not None and not os.getenv("PYTEST_CURRENT_TEST"):
     fileConfig(config.config_file_name)
 
 # add your model's MetaData object here
@@ -52,8 +52,9 @@ env_path = Path(__file__).resolve().parent.parent / ".env"
 load_dotenv(dotenv_path=env_path, override=True)
 
 # 💡 Use environment variables so you don't hardcode sensitive credentials!
-DATABASE_URL = os.getenv("DATABASE_URL") or config.get_main_option(
-    "sqlalchemy.url") or "postgresql+psycopg://postgres:postgres@localhost:5432/medblue"
+DATABASE_URL = (config.get_main_option("sqlalchemy.url")
+                or os.getenv("DATABASE_URL")
+                or "postgresql+psycopg://postgres:postgres@localhost:5432/medblue")
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
