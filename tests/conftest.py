@@ -60,10 +60,11 @@ def test_client(db):
     assert isinstance(db, Session)
 
     def override_get_session():
-        yield db
+        with Session(db.get_bind()) as session:
+            yield session
 
-    from database import get_session
-    from main import app
+    from src.database import get_session
+    from src.main import app
 
     app.dependency_overrides[get_session] = override_get_session
     with TestClient(app) as c:
