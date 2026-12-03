@@ -1,3 +1,5 @@
+import json
+
 from conftest import test_client
 
 from data.campaign_events_test_data import test_campaign_events_json
@@ -30,6 +32,7 @@ def test_create_campaign_event_with_existing_code_should_fail(test_client, sampl
     payload["campaign_code"] = sample_campaign_event[0].campaign_code
     response = test_client.post("/campaign_events/", json=payload)
     assert response.status_code == 400
+    assert json.loads(response.content)["detail"].__contains__("campaign_event_code")
 
 
 def test_create_campaign_event_with_not_existing_project_id_should_fail(test_client, sample_campaign_event):
@@ -38,6 +41,7 @@ def test_create_campaign_event_with_not_existing_project_id_should_fail(test_cli
     payload["campaign_code"] = "TEST_CAMPAIGN_CODE_ZERO_PROJECT_ID"
     response = test_client.post("/campaign_events/", json=payload)
     assert response.status_code == 400
+    assert json.loads(response.content)["detail"].__contains__("project_id")
 
 
 def test_create_campaign_event_with_not_existing_habitat_code_should_fail(test_client, sample_campaign_event):
@@ -47,6 +51,7 @@ def test_create_campaign_event_with_not_existing_habitat_code_should_fail(test_c
     payload["campaign_code"] = "TEST_CAMPAIGN_WRONG_HABITAT"
     response = test_client.post("/campaign_events/", json=payload)
     assert response.status_code == 422
+    assert json.loads(response.content)["detail"].__contains__("habitat")
 
 
 def test_read_campaign_events(test_client, sample_campaign_event):

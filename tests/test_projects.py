@@ -1,9 +1,12 @@
+import json
+
 from conftest import test_client
 
 from data.projects_test_data import test_projects_json
 
 create_project_code = "TEST_PROJECT_CODE_CREATE"
 create_project_name = "Create test project"
+
 
 def test_create_project(test_client):
     payload = test_projects_json[0]
@@ -25,12 +28,14 @@ def test_create_project(test_client):
     assert second_response.json()["created"] == second_response.json()["modified"]
     assert second_response.json()["created"] > response.json()["created"]
 
+
 def test_create_project_with_existing_code_should_fail(test_client, sample_project):
     payload = test_projects_json[0]
     payload["project_code"] = sample_project[0].project_code
     payload["project_name"] = "Existing code project should fail"
     response = test_client.post("/projects/", json=payload)
     assert response.status_code == 400
+    assert json.loads(response.content)["detail"].__contains__("project_code")
 
 
 def test_create_project_with_existing_name_should_fail(test_client, sample_project):
@@ -39,6 +44,7 @@ def test_create_project_with_existing_name_should_fail(test_client, sample_proje
     payload["project_name"] = sample_project[0].project_name
     response = test_client.post("/projects/", json=payload)
     assert response.status_code == 400
+    assert json.loads(response.content)["detail"].__contains__("project_name")
 
 
 def test_read_projects(test_client, sample_project):
@@ -59,7 +65,6 @@ def test_read_single_project_by_id(test_client, sample_project):
 
 
 def test_read_single_project_by_code(test_client, sample_project):
-
     response = test_client.get(f"/projects/code/{create_project_code}")
     assert response.status_code == 200
     assert response.json()["project_code"] == create_project_code
