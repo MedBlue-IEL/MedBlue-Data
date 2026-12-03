@@ -17,17 +17,13 @@ router = APIRouter(prefix="/stations", tags=["Stations"])
 def create_station(station: StationCreate, session: Session = Depends(get_session)) -> Station:
     # Convert the clean schema payload into the real DB Table format
     db_station = Station.model_validate(station)
-    try:
-        session.add(db_station)
-        session.commit()
-        session.refresh(db_station)
+    session.add(db_station)
+    session.commit()
+    session.refresh(db_station)
 
-        # Returns the created hero, which now safely includes the database-generated ID
-        return db_station
-    except IntegrityError as e:
-        session.rollback()
-        print(f"Error creating station: {e}")
-        raise HTTPException(status_code=500, detail=f"Foreign Key error: {e.orig}")
+    # Returns the created hero, which now safely includes the database-generated ID
+    return db_station
+
 
 # READ all stations (with simple pagination limits)
 @router.get("/", response_model=list[Station])

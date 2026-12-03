@@ -1,5 +1,5 @@
 from enum import StrEnum
-from datetime import datetime
+from datetime import datetime, date
 
 from pydantic import field_validator
 from sqlmodel import Field, SQLModel
@@ -47,14 +47,12 @@ class StationBase(SQLModel):
     decimal_latitude: float | None = Field(default=None, index=False, unique=False)
     decimal_longitude: float | None = Field(default=None, index=False, unique=False)
     geodetic_datum: str | None = Field(default=None, index=False, unique=False, max_length=255)
-    coordinate_uncertainty_in_meters: float | None = Field(default=None, index=False, unique=False, max_length=255)
+    coordinate_uncertainty_in_meters: float | None = Field(default=None, index=False, unique=False)
     coordinate_precision: float | None = Field(default=None, index=False, unique=False)
     footprint_wtk: str | None = Field(default=None, index=False, unique=False, max_length=255)
-    utm10x10km: str | None = Field(default=None, index=False, unique=False, max_length=255)
-    utm1x1km: str | None = Field(default=None, index=False, unique=False, max_length=255)
     footprint_srs: str | None = Field(default=None, index=False, unique=False, max_length=255)
     georeferenced_by: str | None = Field(default=None, index=False, unique=False, max_length=255)
-    georeferenced_date: datetime | None = Field(default=None, index=False)
+    georeferenced_date: date | None = Field(default=None, index=False)
     georeference_protocol: str | None = Field(default=None, index=False, unique=False, max_length=255)
     georeference_sources: str | None = Field(default=None, index=False, unique=False, max_length=255)
     georeference_remarks: str | None = Field(default=None, index=False, unique=False, max_length=255)
@@ -106,11 +104,9 @@ class StationUpdate(SQLModel):
     coordinate_uncertainty_in_meters: float | None = None
     coordinate_precision: float | None = None
     footprint_wtk: str | None = None
-    utm10x10km: str | None = None
-    utm1x1km: str | None = None
     footprint_srs: str | None = None
     georeferenced_by: str | None = None
-    georeferenced_date: datetime | None = None
+    georeferenced_date: date | None = None
     georeference_protocol: str | None = None
     georeference_sources: str | None = None
     georeference_remarks: str | None = None

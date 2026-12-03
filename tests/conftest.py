@@ -13,7 +13,6 @@ from sqlmodel import Session, create_engine, text, SQLModel
 from testcontainers.core import utils
 from testcontainers.community.postgres import PostgresContainer
 
-
 ROOT_DIR = Path(__file__).resolve().parents[1]
 
 POSTGRES_IMAGE = "imresamu/postgis:17-3.5-alpine3.21"
@@ -51,7 +50,6 @@ def postgres_container() -> Generator[PostgresContainer, Any, None]:
 
 @pytest.fixture(scope="session")
 def db(postgres_container: PostgresContainer):
-    # from database import create_db_and_tables
     if utils.is_windows():
         postgres_container.get_container_host_ip = lambda: "localhost"
 
@@ -63,7 +61,6 @@ def db(postgres_container: PostgresContainer):
     engine = create_engine(url, echo=False, future=True)
     import database
     database.engine = engine
-    # create_db_and_tables()
 
     alembic_cfg = Config(str(ROOT_DIR / "alembic.ini"))
     alembic_cfg.set_main_option("script_location", str(ROOT_DIR / "alembic"))

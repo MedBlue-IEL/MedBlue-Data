@@ -3,8 +3,10 @@ from sqlmodel import select
 
 from data.campaign_events_test_data import get_test_campaign_events_objects
 from data.projects_test_data import get_test_projects_objects
+from data.stations_test_data import get_test_stations_objects
 from models.campaign_events import CampaignEvent
 from models.projects import Project
+from models.stations import Station
 
 
 @pytest.fixture(name="sample_project", scope="session")
@@ -52,4 +54,24 @@ def sample_campaign_event_fixture(db, sample_project) -> list[CampaignEvent]:
             campaign_events += [campaign_event.model_copy(deep=True)]
     return campaign_events
 
+
+@pytest.fixture(name="sample_station", scope="session")
+def sample_station_fixture(db) -> list[Station]:
+    stations = []
+    for station in get_test_stations_objects():
+        # Build the select statement filtering by the unique field
+        existing = db.exec(
+            select(Station).where(
+                Station.station_code == station.station_code
+            )
+        ).first()
+        if existing:
+            station += [existing.model_copy(deep=True)]
+        else:
+            # Create the project if it doesn't exist
+            db.add(station)
+            db.commit()
+            db.refresh(station)
+            stations += [station.model_copy(deep=True)]
+    return stations
 
