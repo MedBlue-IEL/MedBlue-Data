@@ -50,6 +50,8 @@ class StationBase(SQLModel):
     coordinate_uncertainty_in_meters: float | None = Field(default=None, index=False, unique=False)
     coordinate_precision: float | None = Field(default=None, index=False, unique=False)
     footprint_wtk: str | None = Field(default=None, index=False, unique=False, max_length=255)
+    utm10x10km: str | None = Field(default=None, index=False, unique=False, max_length=255)
+    utm1x1km: str | None = Field(default=None, index=False, unique=False, max_length=255)
     footprint_srs: str | None = Field(default=None, index=False, unique=False, max_length=255)
     georeferenced_by: str | None = Field(default=None, index=False, unique=False, max_length=255)
     georeferenced_date: date | None = Field(default=None, index=False)
@@ -104,6 +106,8 @@ class StationUpdate(SQLModel):
     coordinate_uncertainty_in_meters: float | None = None
     coordinate_precision: float | None = None
     footprint_wtk: str | None = None
+    utm10x10km: str | None = None
+    utm1x1km: str | None = None
     footprint_srs: str | None = None
     georeferenced_by: str | None = None
     georeferenced_date: date | None = None
