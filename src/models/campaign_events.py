@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import field_validator
+from pydantic import field_validator, ConfigDict
 from sqlalchemy import DateTime, func, UniqueConstraint, String
 from typing import List
 from sqlmodel import Field, SQLModel, Column, Index
@@ -8,6 +8,7 @@ from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy import Integer
 import os
 import sys
+
 sys.path.insert(0, os.path.realpath(os.path.join(os.path.dirname(__file__), '..')))  # Add project root to sys.path
 
 from commons.util import generate_clean_code
@@ -15,6 +16,8 @@ from commons.util import generate_clean_code
 
 # Shared fields
 class CampaignEventBase(SQLModel):
+    model_config = ConfigDict(extra="forbid")
+
     campaign_code: str = Field(index=True, unique=False, max_length=255)
     project_id: int = Field(default=None, index=True, foreign_key="project.id")
     start_date: datetime | None = Field(default=None, index=False)
@@ -29,16 +32,18 @@ class CampaignEventBase(SQLModel):
     __table_args__ = (
         Index(
             "idx_campaign_event_habitat_codes",  # Index Name
-            "habitat_codes",                     # Column name string
-            postgresql_using="gin"             # Index type
+            "habitat_codes",  # Column name string
+            postgresql_using="gin"  # Index type
         ),
-        UniqueConstraint('campaign_code', 'project_id', name='unique_campaign_event_code_project_id', deferrable=True, initially='DEFERRED'),
+        UniqueConstraint('campaign_code', 'project_id', name='unique_campaign_event_code_project_id', deferrable=True,
+                         initially='DEFERRED'),
     )
 
     @field_validator("campaign_code", mode="before")
     @classmethod
     def force_uppercase_clean_code(cls, value: str) -> str:
         return generate_clean_code(value)
+
 
 # Includes database-specific logic and fields
 class CampaignEvent(CampaignEventBase, table=True):
@@ -56,9 +61,11 @@ class CampaignEvent(CampaignEventBase, table=True):
         sa_column_kwargs={"onupdate": func.now(), "server_default": func.now()},
     )
 
+
 # Exactly what shows up in Swagger POST documentation (No ID!)
 class CampaignEventCreate(CampaignEventBase):
     pass
+
 
 # For incoming PATCH/PUT payloads (All fields optional, No ID)
 class CampaignEventUpdate(SQLModel):
@@ -68,4 +75,3 @@ class CampaignEventUpdate(SQLModel):
     end_date: datetime | None = None
     campaign_remarks: str | None = None
     habitat_codes: List[str] | None = None
-

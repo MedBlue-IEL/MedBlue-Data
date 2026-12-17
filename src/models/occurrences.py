@@ -1,19 +1,22 @@
 from datetime import datetime
 from enum import StrEnum
 
-from pydantic import field_validator
+from pydantic import field_validator, ConfigDict
 from sqlalchemy import DateTime, func, UniqueConstraint
 from sqlmodel import Field, SQLModel, Column, Enum
 
 import os
 import sys
+
 sys.path.insert(0, os.path.realpath(os.path.join(os.path.dirname(__file__), '..')))  # Add project root to sys.path
 
 from commons.util import generate_clean_code
 
+
 class OccurrenceType(StrEnum):
     SPECIES = "Especie"
     CARLIT = "CARLIT"
+
 
 class BasisOfRecordType(StrEnum):
     PRESERVED_SPECIMEN = "PreservedSpecimen"
@@ -23,20 +26,24 @@ class BasisOfRecordType(StrEnum):
     MATERIAL_SAMPLE = "MaterialSample"
     FOSSIL_SPECIMEN = "FossilSpecimen"
 
+
 class OccurrenceStatusType(StrEnum):
     PRESENT = "Present"
     ABSENT = "Absent"
 
+
 # Shared fields
 class OccurrenceBase(SQLModel):
+    model_config = ConfigDict(extra="forbid")
+
     occurrence_code: str = Field(index=True, unique=False, max_length=255)
     sampling_id: int = Field(default=None, index=True, foreign_key="sampling_event.id")
     occurrence_type: OccurrenceType | None = Field(sa_column=Column(Enum(OccurrenceType),
                                                                     default=None, nullable=True, index=False))
     basis_of_record: BasisOfRecordType | None = Field(sa_column=Column(Enum(BasisOfRecordType),
-                                                                    default=None, nullable=True, index=False))
+                                                                       default=None, nullable=True, index=False))
     occurrence_status: OccurrenceStatusType | None = Field(sa_column=Column(Enum(OccurrenceStatusType),
-                                                                    default=None, nullable=True, index=False))
+                                                                            default=None, nullable=True, index=False))
     institution_code: str | None = Field(default=None, index=False, max_length=255)
     institution_id: str | None = Field(default=None, index=False, max_length=255)
     license: str | None = Field(default=None, index=False, max_length=255)
@@ -49,17 +56,19 @@ class OccurrenceBase(SQLModel):
     date_identified: datetime | None = Field(default=None, index=False)
     carlit_id: int | None = Field(default=None, index=False, foreign_key="carlit.id")
     carlit_report: str | None = Field(default=None, index=False, max_length=255)
-    occurrence_remarks: str | None  = Field(default=None, index=False)
+    occurrence_remarks: str | None = Field(default=None, index=False)
 
     # Use __table_args__ to cleanly declare a complex GIN index
     __table_args__ = (
-        UniqueConstraint('occurrence_code', 'sampling_id', name='unique_occurrence_code_sampling_event_id', deferrable=True, initially='DEFERRED'),
+        UniqueConstraint('occurrence_code', 'sampling_id', name='unique_occurrence_code_sampling_event_id',
+                         deferrable=True, initially='DEFERRED'),
     )
 
     @field_validator("occurrence_code", mode="before")
     @classmethod
     def force_uppercase_clean_code(cls, value: str) -> str:
         return generate_clean_code(value)
+
 
 # Includes database-specific logic and fields
 class Occurrence(OccurrenceBase, table=True):
@@ -77,9 +86,11 @@ class Occurrence(OccurrenceBase, table=True):
         sa_column_kwargs={"onupdate": func.now(), "server_default": func.now()},
     )
 
+
 # Exactly what shows up in Swagger POST documentation (No ID!)
 class OccurrenceCreate(OccurrenceBase):
     pass
+
 
 # For incoming PATCH/PUT payloads (All fields optional, No ID)
 class OccurrenceUpdate(SQLModel):
@@ -101,4 +112,3 @@ class OccurrenceUpdate(SQLModel):
     carlit_id: int | None = None
     carlit_report: str | None = None
     occurrence_remarks: str | None = None
-

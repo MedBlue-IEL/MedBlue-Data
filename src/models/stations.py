@@ -1,15 +1,17 @@
 from enum import StrEnum
 from datetime import datetime, date
 
-from pydantic import field_validator
+from pydantic import field_validator, ConfigDict
 from sqlmodel import Field, SQLModel
 from sqlalchemy import DateTime, func, Column, Enum
 
 import os
 import sys
+
 sys.path.insert(0, os.path.realpath(os.path.join(os.path.dirname(__file__), '..')))  # Add project root to sys.path
 
 from commons.util import generate_clean_code
+
 
 class StationType(StrEnum):
     POINT = "Punto"
@@ -21,8 +23,11 @@ class StationType(StrEnum):
     STRETCH = "Tramo"
     OTHER = "Otro"
 
+
 # Shared fields
 class StationBase(SQLModel):
+    model_config = ConfigDict(extra="forbid")
+
     station_code: str = Field(index=True, unique=True, max_length=255)
     station_name: str | None = Field(default=None, index=False, unique=True, max_length=255)
     station_type: StationType = Field(
@@ -64,6 +69,7 @@ class StationBase(SQLModel):
     def force_uppercase_clean_code(cls, value: str) -> str:
         return generate_clean_code(value)
 
+
 # Includes database-specific logic and fields
 class Station(StationBase, table=True):
     __tablename__ = "station"
@@ -80,9 +86,11 @@ class Station(StationBase, table=True):
         sa_column_kwargs={"onupdate": func.now(), "server_default": func.now()},
     )
 
+
 # Exactly what shows up in Swagger POST documentation (No ID!)
 class StationCreate(StationBase):
     pass
+
 
 # For incoming PATCH/PUT payloads (All fields optional, No ID)
 class StationUpdate(SQLModel):

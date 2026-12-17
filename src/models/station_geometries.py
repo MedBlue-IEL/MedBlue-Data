@@ -17,6 +17,8 @@ sys.path.insert(0, os.path.realpath(os.path.join(os.path.dirname(__file__), '..'
 
 # Shared fields
 class StationGeometryBase(SQLModel):
+    model_config = ConfigDict(extra="forbid")
+
     station_id: int = Field(default=None, index=True, foreign_key="station.id")
     uuid: UUID = Field(
         default_factory=uuid4,

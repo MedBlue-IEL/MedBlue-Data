@@ -1,15 +1,19 @@
 from datetime import datetime
 
+from pydantic import ConfigDict
 from sqlmodel import Field, SQLModel
 from sqlalchemy import DateTime, func
 
 import os
 import sys
+
 sys.path.insert(0, os.path.realpath(os.path.join(os.path.dirname(__file__), '..')))  # Add project root to sys.path
 
 
 # Shared fields
 class MunicipalityBase(SQLModel):
+    model_config = ConfigDict(extra="forbid")
+
     municipality_code: str = Field(index=True, unique=True, max_length=255)
     municipality_name: str | None = Field(index=False, unique=True, max_length=255)
     continent: str | None = Field(index=False, unique=False, max_length=255)
@@ -24,6 +28,7 @@ class MunicipalityBase(SQLModel):
     codnut1: str | None = Field(index=False, unique=False, max_length=255)
     codnut2: str | None = Field(index=False, unique=False, max_length=255)
     codnut3: str | None = Field(index=False, unique=False, max_length=255)
+
 
 # Includes database-specific logic and fields
 class Municipality(MunicipalityBase, table=True):
@@ -41,9 +46,11 @@ class Municipality(MunicipalityBase, table=True):
         sa_column_kwargs={"onupdate": func.now(), "server_default": func.now()},
     )
 
+
 # Exactly what shows up in Swagger POST documentation (No ID!)
 class MunicipalityCreate(MunicipalityBase):
     pass
+
 
 # For incoming PATCH/PUT payloads (All fields optional, No ID)
 class MunicipalityUpdate(SQLModel):
