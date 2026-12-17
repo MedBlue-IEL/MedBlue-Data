@@ -20,17 +20,12 @@ def create_station_geometry(station_geometry: StationGeometryCreate,
                             session: Session = Depends(get_session)) -> StationGeometry:
     # Convert the clean schema payload into the real DB Table format
     db_station_geometry = StationGeometry.model_validate(station_geometry)
-    try:
-        session.add(db_station_geometry)
-        session.commit()
-        session.refresh(db_station_geometry)
+    session.add(db_station_geometry)
+    session.commit()
+    session.refresh(db_station_geometry)
 
-        # Returns the created hero, which now safely includes the database-generated ID
-        return db_station_geometry
-    except IntegrityError as e:
-        session.rollback()
-        print(f"Error creating station_geometry: {e}")
-        raise HTTPException(status_code=500, detail=f"Foreign Key error: {e.orig}")
+    # Returns the created hero, which now safely includes the database-generated ID
+    return db_station_geometry
 
 
 # READ all station_geometries (with simple pagination limits)

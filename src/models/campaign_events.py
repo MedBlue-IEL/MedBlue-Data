@@ -21,7 +21,7 @@ class CampaignEventBase(SQLModel):
     end_date: datetime | None = Field(default=None, index=False)
     campaign_remarks: str | None = Field(default=None, index=False, max_length=255)
     habitat_codes: List[str] | None = Field(
-        default=[],
+        default_factory=list,
         sa_column=Column(ARRAY(String), server_default="{}")
     )
 

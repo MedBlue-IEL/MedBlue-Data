@@ -7,8 +7,9 @@ from data.stations_test_data import test_stations_json
 create_station_code = "TEST_STATION_CODE_CREATE"
 create_station_name = "Create test station"
 
-def test_create_station(test_client):
-    payload = test_stations_json[0]
+
+def test_create_station(test_client, sample_station):
+    payload = test_stations_json[0].copy()
     payload["station_code"] = create_station_code
     payload["station_name"] = create_station_name
     response = test_client.post("/stations/", json=payload)
@@ -17,7 +18,7 @@ def test_create_station(test_client):
     assert response.json()["station_code"] == payload["station_code"]
     first_station_id = response.json()["id"]
 
-    second_station = test_stations_json[1]
+    second_station = test_stations_json[1].copy()
     second_station["station_code"] = "TEST_STATION_CODE_CREATE_2"
     second_station["station_name"] = "Create test station 2"
     second_response = test_client.post(f"/stations/", json=second_station)
@@ -27,8 +28,9 @@ def test_create_station(test_client):
     assert second_response.json()["created"] == second_response.json()["modified"]
     assert second_response.json()["created"] > response.json()["created"]
 
+
 def test_create_station_with_existing_code_should_fail(test_client, sample_station):
-    payload = test_stations_json[0]
+    payload = test_stations_json[0].copy()
     payload["station_code"] = sample_station[0].station_code
     payload["station_name"] = "Existing code station should fail"
     response = test_client.post("/stations/", json=payload)
@@ -37,21 +39,23 @@ def test_create_station_with_existing_code_should_fail(test_client, sample_stati
 
 
 def test_create_station_with_existing_name_should_fail(test_client, sample_station):
-    payload = test_stations_json[0]
+    payload = test_stations_json[0].copy()
     payload["station_code"] = "TEST_STATION_CODE_CREATE_3"
     payload["station_name"] = sample_station[0].station_name
     response = test_client.post("/stations/", json=payload)
     assert response.status_code == 400
     assert json.loads(response.content)["detail"].__contains__("station_name")
 
-def test_create_campaign_event_with_not_existing_municipality_id_should_fail(test_client, sample_station):
-    payload = test_stations_json[0]
+
+def test_create_station_with_not_existing_municipality_id_should_fail(test_client, sample_station):
+    payload = test_stations_json[0].copy()
     payload["municipality_id"] = 0
     payload["station_code"] = "TEST_STATION_WRONG_MUNICIPALITY"
     payload["station_name"] = "Station with wrong municipality"
     response = test_client.post("/stations/", json=payload)
     assert response.status_code == 400
     assert json.loads(response.content)["detail"].__contains__("municipality_id")
+
 
 def test_read_stations(test_client, sample_station):
     response = test_client.get(f"/stations/")
@@ -71,7 +75,6 @@ def test_read_single_station_by_id(test_client, sample_station):
 
 
 def test_read_single_station_by_code(test_client, sample_station):
-
     response = test_client.get(f"/stations/code/{create_station_code}")
     assert response.status_code == 200
     assert response.json()["station_code"] == create_station_code
@@ -90,10 +93,12 @@ def test_update_station(test_client, sample_station):
 
 
 def test_delete_station(test_client, sample_station):
-    # Get one station
-    get_by_code_response = test_client.get(f"/stations/code/{create_station_code}")
-    assert get_by_code_response.status_code == 200
-    station_id = get_by_code_response.json()["id"]
+    payload = test_stations_json[0].copy()
+    payload["station_code"] = "TEST_STATION_CODE_DELETE"
+    payload["station_name"] = "Station to delete"
+    response = test_client.post("/stations/", json=payload)
+    assert response.status_code == 201
+    station_id = response.json()["id"]
 
     response = test_client.delete(f"/stations/{station_id}")
     assert response.status_code in (200, 204)

@@ -8,7 +8,7 @@ create_project_code = "TEST_PROJECT_CODE_CREATE"
 create_project_name = "Create test project"
 
 
-def test_create_project(test_client):
+def test_create_project(test_client, sample_project):
     payload = test_projects_json[0]
     payload["project_code"] = create_project_code
     payload["project_name"] = create_project_name

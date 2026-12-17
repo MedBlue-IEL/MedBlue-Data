@@ -5,18 +5,17 @@ from conftest import test_client
 from data.campaign_events_test_data import test_campaign_events_json
 
 
-def test_create_campaign_event(test_client, sample_project):
-    payload = test_campaign_events_json[0]
+def test_create_campaign_event(test_client, sample_campaign_event):
+    payload = test_campaign_events_json[0].copy()
     payload["campaign_code"] = "TEST_CAMPAIGN_CODE_CREATE"
-    payload["project_id"] = sample_project[0].id
     response = test_client.post("/campaign_events/", json=payload)
     assert response.status_code == 201
     assert "id" in response.json()
     assert response.json()["campaign_code"] == payload["campaign_code"]
     first_campaign_event_id = response.json()["id"]
 
-    second_campaign = test_campaign_events_json[1]
-    second_campaign["project_id"] = sample_project[1].id
+    second_campaign = test_campaign_events_json[1].copy()
+    second_campaign["campaign_code"] = "TEST_CAMPAIGN_CODE_CREATE_SECOND"
     second_response = test_client.post(f"/campaign_events/", json=second_campaign)
     assert second_response.status_code == 201
     assert "id" in second_response.json()
@@ -27,7 +26,7 @@ def test_create_campaign_event(test_client, sample_project):
 
 
 def test_create_campaign_event_with_existing_code_should_fail(test_client, sample_campaign_event):
-    payload = test_campaign_events_json[0]
+    payload = test_campaign_events_json[0].copy()
     payload["project_id"] = sample_campaign_event[0].project_id
     payload["campaign_code"] = sample_campaign_event[0].campaign_code
     response = test_client.post("/campaign_events/", json=payload)
@@ -36,7 +35,7 @@ def test_create_campaign_event_with_existing_code_should_fail(test_client, sampl
 
 
 def test_create_campaign_event_with_not_existing_project_id_should_fail(test_client, sample_campaign_event):
-    payload = test_campaign_events_json[0]
+    payload = test_campaign_events_json[0].copy()
     payload["project_id"] = 0
     payload["campaign_code"] = "TEST_CAMPAIGN_CODE_ZERO_PROJECT_ID"
     response = test_client.post("/campaign_events/", json=payload)
@@ -45,7 +44,7 @@ def test_create_campaign_event_with_not_existing_project_id_should_fail(test_cli
 
 
 def test_create_campaign_event_with_not_existing_habitat_code_should_fail(test_client, sample_campaign_event):
-    payload = test_campaign_events_json[0]
+    payload = test_campaign_events_json[0].copy()
     payload["project_id"] = sample_campaign_event[0].project_id
     payload["habitat_codes"] = ["0000"]
     payload["campaign_code"] = "TEST_CAMPAIGN_WRONG_HABITAT"
@@ -96,10 +95,10 @@ def test_update_campaign_event(test_client, sample_campaign_event):
 
 
 def test_delete_campaign_event(test_client, sample_campaign_event):
-    # Get one campaign_event
-    get_all_response = test_client.get("/campaign_events/")
-    assert get_all_response.status_code == 200
-    campaign_event_id = get_all_response.json()[0]["id"]
+    payload = test_campaign_events_json[0].copy()
+    payload["campaign_code"] = "TEST_CAMPAIGN_CODE_DELETE"
+    response = test_client.post("/campaign_events/", json=payload)
+    campaign_event_id = response.json()["id"]
 
     response = test_client.delete(f"/campaign_events/{campaign_event_id}")
     assert response.status_code in (200, 204)

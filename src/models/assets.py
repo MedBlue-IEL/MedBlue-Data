@@ -2,6 +2,7 @@ import uuid
 from enum import StrEnum
 from datetime import datetime
 
+from pydantic import ConfigDict
 from sqlmodel import Field, SQLModel
 from sqlalchemy import DateTime, func, Column, Enum
 
@@ -40,6 +41,7 @@ class AssetFormat(StrEnum):
 
 # Shared fields
 class AssetBase(SQLModel):
+    model_config = ConfigDict(extra="forbid")
     file_name: str = Field(index=False, unique=True, max_length=255)
     asset_type: AssetType = Field(
         sa_column=Column(

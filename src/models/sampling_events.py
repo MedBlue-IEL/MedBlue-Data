@@ -1,7 +1,7 @@
 from datetime import datetime
 from enum import StrEnum
 
-from pydantic import field_validator
+from pydantic import field_validator, ConfigDict
 from sqlalchemy import DateTime, func, UniqueConstraint
 from sqlmodel import Field, SQLModel, Column, Enum
 
@@ -19,9 +19,10 @@ class EventType(StrEnum):
 
 # Shared fields
 class SamplingEventBase(SQLModel):
+    model_config = ConfigDict(extra="forbid")
     sampling_code: str = Field(index=True, unique=False, max_length=255)
     campaign_id: int = Field(default=None, index=True, foreign_key="campaign_event.id")
-    habitat_id: int | None = Field(default=None, index=True, foreign_key="habitat.id")
+    habitat_code: str | None = Field(default=None, index=True, foreign_key="habitat.habitat_code")
     station_geometry_id: int | None = Field(default=None, index=True, foreign_key="station_geometry.id")
     event_type: EventType | None = Field(
         sa_column=Column(
@@ -72,7 +73,7 @@ class SamplingEventCreate(SamplingEventBase):
 class SamplingEventUpdate(SQLModel):
     sampling_code: str | None = None
     campaign_id: int | None = None
-    habitat_id: int | None = None
+    habitat_code: str | None = None
     station_geometry_id: int | None = None
     event_type: EventType | None = None
     sampling_protocol: str | None = None
