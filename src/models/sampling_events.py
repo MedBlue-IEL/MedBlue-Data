@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 from enum import StrEnum
 
 from pydantic import field_validator, ConfigDict
@@ -39,8 +39,8 @@ class SamplingEventBase(SQLModel):
     sampling_protocol: str = Field(index=False, unique=False, max_length=255)
     sample_size_value: float = Field(index=False, unique=False)
     sample_size_unit: str = Field(index=False, unique=False, max_length=255)
-    start_date: datetime | None = Field(default=None, index=False)
-    end_date: datetime | None = Field(default=None, index=False)
+    start_date: date | None = Field(default=None, index=False)
+    end_date: date | None = Field(default=None, index=False)
     sampling_remarks: str | None = Field(default=None, index=False)
 
     # Use __table_args__ to cleanly declare a complex GIN index
@@ -87,6 +87,6 @@ class SamplingEventUpdate(SQLModel):
     sampling_protocol: str | None = None
     sample_size_value: float | None = None
     sample_size_unit: str | None = None
-    start_date: datetime | None = None
-    end_date: datetime | None = None
+    start_date: date | None = None
+    end_date: date | None = None
     sampling_remarks: str | None = None

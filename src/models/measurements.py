@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 from enum import StrEnum
 
 from pydantic import ConfigDict
@@ -52,8 +52,8 @@ class MeasurementBase(SQLModel):
     measurement_unit: MeasurementUnitType = Field(sa_column=Column(Enum(MeasurementUnitType),
                                                                    default=None, nullable=True, index=False))
     determined_by: str | None = Field(default=None, index=False, max_length=255)
-    start_date: datetime | None = Field(default=None, index=False)
-    end_date: datetime | None = Field(default=None, index=False)
+    start_date: date | None = Field(default=None, index=False)
+    end_date: date | None = Field(default=None, index=False)
     measurement_method: str | None = Field(default=None, index=False, max_length=255)
     measurement_remarks: str | None = Field(default=None, index=False, max_length=255)
     reef_type_remarks: str | None = Field(default=None, index=False, max_length=255)
@@ -92,8 +92,8 @@ class MeasurementUpdate(SQLModel):
     measurement_value: int | None = None
     measurement_unit: MeasurementUnitType | None = None
     determined_by: str | None = None
-    start_date: datetime | None = None
-    end_date: datetime | None = None
+    start_date: date | None = None
+    end_date: date | None = None
     measurement_method: str | None = None
     measurement_remarks: str | None = None
     reef_type_remarks: str | None = None

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 
 from pydantic import field_validator, ConfigDict
 from sqlmodel import Field, SQLModel, text
@@ -18,8 +18,8 @@ class ProjectBase(SQLModel):
 
     project_code: str = Field(index=True, unique=True, max_length=255)
     project_name: str = Field(index=False, unique=True, max_length=255)
-    start_date: datetime | None = Field(default=None, index=False)
-    end_date: datetime | None = Field(default=None, index=False)
+    start_date: date | None = Field(default=None, index=False)
+    end_date: date | None = Field(default=None, index=False)
     responsible_institution: str | None = Field(default=None, index=False, max_length=255)
     project_manager: str | None = Field(default=None, index=False, max_length=255)
     funding_source: str | None = Field(default=None, index=False, max_length=255)

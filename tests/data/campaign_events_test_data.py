@@ -4,24 +4,24 @@ test_campaign_events_json = [
     {
         "campaign_code": "CAMPAIGN_EVENT_01",
         "project_id": 1,
-        "start_date": "2024-02-01T17:04:24.752Z",
-        "end_date": "2024-12-02T17:04:24.752Z",
+        "start_date": "2024-02-01",
+        "end_date": "2024-12-02",
         "campaign_remarks": "this is a first test campaign event",
         "habitat_codes": ["1170"]
     },
     {
         "campaign_code": "CAMPAIGN_EVENT_02",
         "project_id": 1,
-        "start_date": "2025-01-01T17:04:24.752Z",
-        "end_date": "2026-10-02T17:04:24.752Z",
+        "start_date": "2025-01-01",
+        "end_date": "2026-10-02",
         "campaign_remarks": "this is a second test campaign event",
         "habitat_codes": ["1170", "1180"]
     },
     {
         "campaign_code": "CAMPAIGN_EVENT_03",
         "project_id": 2,
-        "start_date": "2021-01-01T17:04:24.752Z",
-        "end_date": "2022-10-02T17:04:24.752Z",
+        "start_date": "2021-01-01",
+        "end_date": "2022-10-02",
         "campaign_remarks": "this is a third test campaign event",
         "habitat_codes": ["1170", "1180", "8330"]
     }

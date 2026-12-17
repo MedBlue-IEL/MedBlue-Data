@@ -11,8 +11,8 @@ test_sampling_events_json = [
         "sampling_protocol": "Observación ad hoc",
         "sample_size_value": 5,
         "sample_size_unit": "cm2",
-        "start_date": "2024-03-01T06:12:17.256Z",
-        "end_date": "2024-10-31T16:32:17.256Z",
+        "start_date": "2024-03-01",
+        "end_date": "2024-10-31",
         "sampling_remarks": "Muestreo por observación para prueba"
     },
     {
@@ -24,8 +24,8 @@ test_sampling_events_json = [
         "sampling_protocol": "Protocolo por tramo",
         "sample_size_value": 10,
         "sample_size_unit": "cm",
-        "start_date": "2025-02-01T10:12:17.256Z",
-        "end_date": "2025-09-14T16:12:15.256Z",
+        "start_date": "2025-02-01",
+        "end_date": "2025-09-14",
         "sampling_remarks": "Transecto de 10 cm de largo"
     },
     {
@@ -37,8 +37,8 @@ test_sampling_events_json = [
         "sampling_protocol": "Fotografía",
         "sample_size_value": 25,
         "sample_size_unit": "cm2",
-        "start_date": "2026-01-24T16:12:17.256Z",
-        "end_date": "2026-09-27T12:12:17.256Z",
+        "start_date": "2026-01-24",
+        "end_date": "2026-09-27",
         "sampling_remarks": "Fotos de muestreo para prueba"
     },
     {
@@ -50,8 +50,8 @@ test_sampling_events_json = [
         "sampling_protocol": "Recogida manual",
         "sample_size_value": 10000,
         "sample_size_unit": "m2",
-        "start_date": "2021-02-01T16:12:17.256Z",
-        "end_date": "2022-09-17T16:12:17.256Z",
+        "start_date": "2021-02-01",
+        "end_date": "2022-09-17",
         "sampling_remarks": "Recopilación manual de muestreo"
     }
 

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 
 from pydantic import field_validator, ConfigDict
 from sqlalchemy import DateTime, func, UniqueConstraint, String
@@ -20,8 +20,8 @@ class CampaignEventBase(SQLModel):
 
     campaign_code: str = Field(index=True, unique=False, max_length=255)
     project_id: int = Field(default=None, index=True, foreign_key="project.id")
-    start_date: datetime | None = Field(default=None, index=False)
-    end_date: datetime | None = Field(default=None, index=False)
+    start_date: date | None = Field(default=None, index=False)
+    end_date: date | None = Field(default=None, index=False)
     campaign_remarks: str | None = Field(default=None, index=False, max_length=255)
     habitat_codes: List[str] | None = Field(
         default_factory=list,
@@ -71,7 +71,7 @@ class CampaignEventCreate(CampaignEventBase):
 class CampaignEventUpdate(SQLModel):
     campaign_code: str | None = None
     project_id: int | None = None
-    start_date: datetime | None = None
-    end_date: datetime | None = None
+    start_date: date | None = None
+    end_date: date | None = None
     campaign_remarks: str | None = None
     habitat_codes: List[str] | None = None
