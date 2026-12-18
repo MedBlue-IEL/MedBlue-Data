@@ -5,7 +5,8 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from routers import (projects, campaign_events, habitats, municipalities,
                      stations, station_geometries, sampling_events, carlit,
-                     species, occurrences, measurements, assets)
+                     species, occurrences, measurements,
+                     measurement_geometries, assets)
 
 
 # 💡 The modern way to handle setup and cleanup logic in FastAPI
@@ -70,6 +71,7 @@ app.include_router(carlit.router)
 app.include_router(species.router)
 app.include_router(occurrences.router)
 app.include_router(measurements.router)
+app.include_router(measurement_geometries.router)
 app.include_router(assets.router)
 
 

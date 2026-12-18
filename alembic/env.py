@@ -41,6 +41,7 @@ from models.carlit import Carlit
 from models.species import Species
 from models.occurrences import Occurrence
 from models.measurements import Measurement
+from models.measurement_geometries import MeasurementGeometry
 from models.assets import Asset
 
 target_metadata = SQLModel.metadata

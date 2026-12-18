@@ -71,6 +71,29 @@ def test_read_single_station_geometry_by_id(test_client, sample_station_geometry
     assert response.json()["id"] == station_geometry_id
 
 
+def test_read_single_station_geometry_by_uuid(test_client, sample_station_geometry):
+    # Get one station
+    get_all_response = test_client.get("/station_geometries/")
+    assert get_all_response.status_code == 200
+    station_geometry_uuid = get_all_response.json()[0]["uuid"]
+
+    response = test_client.get(f"/station_geometries/uuid/{station_geometry_uuid}")
+    assert response.status_code == 200
+    assert response.json()["uuid"] == station_geometry_uuid
+
+
+def test_read_multiple_station_geometries_by_station_id(test_client, sample_station_geometry):
+    # Get one station
+    get_all_response = test_client.get("/station_geometries/")
+    assert get_all_response.status_code == 200
+    station_id = get_all_response.json()[0]["station_id"]
+
+    response = test_client.get(f"/station_geometries/station/{station_id}")
+    assert response.status_code == 200
+    assert len(response.json()) >= 1
+    assert response.json()[0]["station_id"] == station_id
+
+
 def test_update_station_geometry(test_client, sample_station_geometry):
     # Get one station
     get_all_response = test_client.get("/station_geometries/")

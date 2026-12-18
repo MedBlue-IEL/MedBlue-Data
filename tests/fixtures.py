@@ -2,11 +2,13 @@ import pytest
 from sqlmodel import select
 
 from data.campaign_events_test_data import get_test_campaign_events_objects
+from data.occurrences_test_data import get_test_occurrences_objects
 from data.projects_test_data import get_test_projects_objects
 from data.sampling_events_test_data import get_test_sampling_events_objects
 from data.station_geometries_test_data import get_test_station_geometries_objects
 from data.stations_test_data import get_test_stations_objects
 from models.campaign_events import CampaignEvent
+from models.occurrences import Occurrence
 from models.projects import Project
 from models.sampling_events import SamplingEvent
 from models.station_geometries import StationGeometry
@@ -116,3 +118,23 @@ def sample_sampling_event_fixture(db, sample_station_geometry, sample_campaign_e
             db.refresh(sampling_event)
             sampling_events += [sampling_event.model_copy(deep=True)]
     return sampling_events
+
+@pytest.fixture(name="sample_occurrence", scope="session")
+def sample_occurrence_fixture(db, sample_sampling_event) -> list[Occurrence]:
+    occurrences = []
+    for occurrence in get_test_occurrences_objects():
+        # Build the select statement filtering by the unique field
+        existing = db.exec(
+            select(Occurrence).where(
+                Occurrence.occurrence_code == occurrence.occurrence_code
+            )
+        ).first()
+        if existing:
+            occurrences += [existing.model_copy(deep=True)]
+        else:
+            # Create the object if it doesn't exist
+            db.add(occurrence)
+            db.commit()
+            db.refresh(occurrence)
+            occurrences += [occurrence.model_copy(deep=True)]
+    return occurrences

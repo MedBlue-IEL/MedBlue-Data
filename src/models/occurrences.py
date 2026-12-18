@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 from enum import StrEnum
 
 from pydantic import field_validator, ConfigDict
@@ -32,6 +32,12 @@ class OccurrenceStatusType(StrEnum):
     ABSENT = "Absent"
 
 
+class ReviewStatusType(StrEnum):
+    PENDING_REVIEW = "PENDING_REVIEW"
+    RETURNED = "RETURNED"
+    APPROVED = "APPROVED"
+
+
 # Shared fields
 class OccurrenceBase(SQLModel):
     model_config = ConfigDict(extra="forbid")
@@ -49,11 +55,12 @@ class OccurrenceBase(SQLModel):
     license: str | None = Field(default=None, index=False, max_length=255)
     rights_holder: str | None = Field(default=None, index=False, max_length=255)
     access_rights: str | None = Field(default=None, index=False, max_length=255)
-    recorded_by: str | None = Field(default=None, index=False, max_length=255)
-    recorded_by_id: str | None = Field(default=None, index=False, max_length=255)
+    review_status: ReviewStatusType | None = Field(sa_column=Column(Enum(ReviewStatusType),
+                                                                     default=None, nullable=True, index=False))
+    app_user_id: int | None = Field(default=None, index=False)
     species_id: int | None = Field(default=None, index=False, foreign_key="species.id")
     identified_by: str | None = Field(default=None, index=False, max_length=255)
-    date_identified: datetime | None = Field(default=None, index=False)
+    date_identified: date | None = Field(default=None, index=False)
     carlit_id: int | None = Field(default=None, index=False, foreign_key="carlit.id")
     carlit_report: str | None = Field(default=None, index=False, max_length=255)
     occurrence_remarks: str | None = Field(default=None, index=False)
@@ -104,10 +111,10 @@ class OccurrenceUpdate(SQLModel):
     license: str | None = None
     rights_holder: str | None = None
     access_rights: str | None = None
-    recorded_by: str | None = None
-    recorded_by_id: str | None = None
+    review_status: ReviewStatusType | None = None
+    app_user_id: int | None = None
     species_id: int | None = None
-    date_identified: datetime | None = None
+    date_identified: date | None = None
     identified_by: str | None = None
     carlit_id: int | None = None
     carlit_report: str | None = None

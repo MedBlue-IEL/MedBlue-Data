@@ -9,7 +9,7 @@ create_project_name = "Create test project"
 
 
 def test_create_project(test_client, sample_project):
-    payload = test_projects_json[0]
+    payload = test_projects_json[0].copy()
     payload["project_code"] = create_project_code
     payload["project_name"] = create_project_name
     response = test_client.post("/projects/", json=payload)
@@ -18,7 +18,7 @@ def test_create_project(test_client, sample_project):
     assert response.json()["project_code"] == payload["project_code"]
     first_project_id = response.json()["id"]
 
-    second_project = test_projects_json[1]
+    second_project = test_projects_json[1].copy()
     second_project["project_code"] = "TEST_PROJECT_CODE_CREATE_2"
     second_project["project_name"] = "Create test project 2"
     second_response = test_client.post(f"/projects/", json=second_project)
@@ -30,7 +30,7 @@ def test_create_project(test_client, sample_project):
 
 
 def test_create_project_with_existing_code_should_fail(test_client, sample_project):
-    payload = test_projects_json[0]
+    payload = test_projects_json[0].copy()
     payload["project_code"] = sample_project[0].project_code
     payload["project_name"] = "Existing code project should fail"
     response = test_client.post("/projects/", json=payload)
@@ -39,7 +39,7 @@ def test_create_project_with_existing_code_should_fail(test_client, sample_proje
 
 
 def test_create_project_with_existing_name_should_fail(test_client, sample_project):
-    payload = test_projects_json[0]
+    payload = test_projects_json[0].copy()
     payload["project_code"] = "TEST_PROJECT_CODE_CREATE_3"
     payload["project_name"] = sample_project[0].project_name
     response = test_client.post("/projects/", json=payload)

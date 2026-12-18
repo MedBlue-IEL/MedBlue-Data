@@ -2,7 +2,6 @@ from typing import cast, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy import case, func, select as sa_select
-from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 from sqlmodel.sql.expression import SelectOfScalar, col  # Import the type wrapper
 
@@ -134,7 +133,7 @@ def read_station_geometry(station_geometry_id: int,
 
 
 # READ a single station_geometry by uuid
-@router.get("/code/{station_geometry_uuid}", response_model=StationGeometry)
+@router.get("/uuid/{station_geometry_uuid}", response_model=StationGeometry)
 def read_station_geometry_by_uuid(station_geometry_uuid: uuid.UUID,
                                   session: Session = Depends(get_session)) -> StationGeometry:
     # 1. Build the select statement filtering by the unique field
@@ -166,10 +165,10 @@ def read_station_geometries_by_station_id(station_id: int, offset: int = 0, limi
     ).where(col(StationGeometry.station_id) == station_id).offset(offset).limit(limit)
 
     # 2. Execute the statement and get the first result or None
-    campaign_events = session.exec(statement)
-    if not campaign_events:
+    station_geometries = session.exec(statement)
+    if not station_geometries:
         raise HTTPException(status_code=404, detail="StationGeometry for Station Id not found")
-    return list(campaign_events)
+    return list(station_geometries)
 
 
 # PATCH/UPDATE an existing station_geometry

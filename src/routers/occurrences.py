@@ -17,17 +17,13 @@ router = APIRouter(prefix="/occurrences", tags=["Occurrences"])
 def create_occurrence(occurrence: OccurrenceCreate, session: Session = Depends(get_session)) -> Occurrence:
     # Convert the clean schema payload into the real DB Table format
     db_occurrence = Occurrence.model_validate(occurrence)
-    try:
-        session.add(db_occurrence)
-        session.commit()
-        session.refresh(db_occurrence)
+    session.add(db_occurrence)
+    session.commit()
+    session.refresh(db_occurrence)
 
-        # Returns the created hero, which now safely includes the database-generated ID
-        return db_occurrence
-    except IntegrityError as e:
-        session.rollback()
-        print(f"Error creating occurrence: {e}")
-        raise HTTPException(status_code=500, detail=f"Foreign Key error: {e.orig}")
+    # Returns the created hero, which now safely includes the database-generated ID
+    return db_occurrence
+
 
 # READ all occurrences (with simple pagination limits)
 @router.get("/", response_model=list[Occurrence])

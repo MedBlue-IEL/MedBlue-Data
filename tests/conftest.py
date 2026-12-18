@@ -73,6 +73,7 @@ def db(postgres_container: PostgresContainer):
 
     engine.dispose()
 
+
 @pytest.fixture(scope="session")
 def test_client(db):
     assert isinstance(db, Session)

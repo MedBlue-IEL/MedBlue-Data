@@ -10,7 +10,7 @@ test_projects_json = [
         "project_manager": "Alejandro",
         "funding_source": "Ministerio de Medioambiente",
         "rights_holder": "IEL",
-        "project_remarks": "Proyecto mediambiental para la prueba (2024-2026)"
+        "project_remarks": "Proyecto medioambiental para la prueba (2024-2026)"
     },
     {
         "project_code": "TEST_PROJECT_CODE_02",
